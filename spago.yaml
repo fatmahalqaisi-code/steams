@@ -1,0 +1,26 @@
+package:
+  name: steams-app
+  dependencies:
+    - aff
+    - argonaut-codecs
+    - argonaut-core
+    - arrays
+    - datetime
+    - effect
+    - either
+    - foldable-traversable
+    - foreign-object
+    - maybe
+    - now
+    - numbers
+    - prelude
+    - refs
+    - strings
+  bundle:
+    module: Steams.App
+    outfile: dist/app.js
+    platform: browser
+    type: app
+workspace:
+  packageSet:
+    registry: 81.11.0

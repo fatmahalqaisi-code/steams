@@ -1,0 +1,4 @@
+output/
+.spago/
+dist/
+spago.lock

@@ -1,0 +1,3 @@
+- `steams-verify` must pass.
+- Pure function names start with `encode`, `decode` or `decide`; IO function names with `read` or `commit`. Ask before adding any other name.
+- No comments. No magic literals in the verifier either: put them in `verifier/Steams/Constants.lean`.
