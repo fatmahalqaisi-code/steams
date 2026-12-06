@@ -1,4 +1,4 @@
-module Steams.Pure.Model
+module Steams.MVVM.Model.PureModel
   ( UTuple(..)
   , OpId(..)
   , ChatId
@@ -27,7 +27,7 @@ import Data.Either (Either, hush)
 import Data.Maybe (Maybe(..), fromMaybe)
 import Foreign.Object (Object)
 import Foreign.Object as Object
-import Steams.Constants as Constants
+import Steams.Config.Config as Config
 
 data UTuple a b = UTuple a b
 
@@ -67,69 +67,69 @@ decide reply (State store) = case reply of
 encodeRequest :: Request -> String
 encodeRequest (Send (OpId op) chat text) =
   stringify $ fromObject $
-    Object.insert Constants.opField (encodeJson op) $
-    Object.insert Constants.chatField (encodeJson chat) $
-    Object.insert Constants.textField (encodeJson text) Object.empty
+    Object.insert Config.opField (encodeJson op) $
+    Object.insert Config.chatField (encodeJson chat) $
+    Object.insert Config.textField (encodeJson text) Object.empty
 
 encodeReply :: Reply -> String
 encodeReply answer = stringify (fromObject (format answer))
   where
   format :: Reply -> Object Json
   format (Accepted (OpId op) message) =
-    Object.insert Constants.kindField (encodeJson Constants.acceptedKind) $
-    Object.insert Constants.opField (encodeJson op) $
-    Object.insert Constants.messageField (encodeMessage message) Object.empty
+    Object.insert Config.kindField (encodeJson Config.acceptedKind) $
+    Object.insert Config.opField (encodeJson op) $
+    Object.insert Config.messageField (encodeMessage message) Object.empty
   format (Refused (OpId op) reason) =
-    Object.insert Constants.kindField (encodeJson Constants.refusedKind) $
-    Object.insert Constants.opField (encodeJson op) $
-    Object.insert Constants.reasonField (encodeJson reason) Object.empty
+    Object.insert Config.kindField (encodeJson Config.refusedKind) $
+    Object.insert Config.opField (encodeJson op) $
+    Object.insert Config.reasonField (encodeJson reason) Object.empty
   format (Pushed message) =
-    Object.insert Constants.kindField (encodeJson Constants.pushedKind) $
-    Object.insert Constants.messageField (encodeMessage message) Object.empty
+    Object.insert Config.kindField (encodeJson Config.pushedKind) $
+    Object.insert Config.messageField (encodeMessage message) Object.empty
 
   encodeMessage :: Message -> Json
   encodeMessage (Message id chat author text rev) =
     fromObject $
-      Object.insert Constants.idField (encodeJson id) $
-      Object.insert Constants.chatField (encodeJson chat) $
-      Object.insert Constants.authorField (encodeJson author) $
-      Object.insert Constants.textField (encodeJson text) $
-      Object.insert Constants.revField (encodeJson rev) Object.empty
+      Object.insert Config.idField (encodeJson id) $
+      Object.insert Config.chatField (encodeJson chat) $
+      Object.insert Config.authorField (encodeJson author) $
+      Object.insert Config.textField (encodeJson text) $
+      Object.insert Config.revField (encodeJson rev) Object.empty
 
 decodeRequest :: String -> Maybe Request
 decodeRequest text = hush $ do
   object <- parseJson text >>= decodeJson
-  op <- getField object Constants.opField
-  chat <- getField object Constants.chatField
-  body <- getField object Constants.textField
+  op <- getField object Config.opField
+  chat <- getField object Config.chatField
+  body <- getField object Config.textField
   pure (Send (OpId op) chat body)
 
 decodeReply :: String -> Maybe Reply
 decodeReply text = do
   object <- hush (parseJson text >>= decodeJson)
-  kind <- hush (getField object Constants.kindField)
+  kind <- hush (getField object Config.kindField)
   decodeKind kind object
   where
   decodeKind :: String -> Object Json -> Maybe Reply
   decodeKind kind object
-    | kind == Constants.acceptedKind = hush $ do
-        op <- getField object Constants.opField
-        message <- getField object Constants.messageField >>= decodeMessage
+    | kind == Config.acceptedKind = hush $ do
+        op <- getField object Config.opField
+        message <- getField object Config.messageField >>= decodeMessage
         pure (Accepted (OpId op) message)
-    | kind == Constants.refusedKind = hush $ do
-        op <- getField object Constants.opField
-        reason <- getField object Constants.reasonField
+    | kind == Config.refusedKind = hush $ do
+        op <- getField object Config.opField
+        reason <- getField object Config.reasonField
         pure (Refused (OpId op) reason)
-    | kind == Constants.pushedKind = hush $ do
-        message <- getField object Constants.messageField >>= decodeMessage
+    | kind == Config.pushedKind = hush $ do
+        message <- getField object Config.messageField >>= decodeMessage
         pure (Pushed message)
     | otherwise = Nothing
 
   decodeMessage :: Object Json -> Either JsonDecodeError Message
   decodeMessage object = do
-    id <- getField object Constants.idField
-    chat <- getField object Constants.chatField
-    author <- getField object Constants.authorField
-    body <- getField object Constants.textField
-    rev <- getField object Constants.revField
+    id <- getField object Config.idField
+    chat <- getField object Config.chatField
+    author <- getField object Config.authorField
+    body <- getField object Config.textField
+    rev <- getField object Config.revField
     pure (Message id chat author body rev)

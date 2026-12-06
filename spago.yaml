@@ -17,7 +17,7 @@ package:
     - refs
     - strings
   bundle:
-    module: Steams.App
+    module: Steams.App.App
     outfile: dist/app.js
     platform: browser
     type: app

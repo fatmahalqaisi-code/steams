@@ -1,4 +1,4 @@
-module Steams.Pure.ViewModel
+module Steams.MVVM.ViewModel.PureViewModel
   ( Sync(..)
   , Line(..)
   , Screen(..)
@@ -15,9 +15,9 @@ import Prelude (map, not, otherwise, (+), (/=), (<>), (==))
 import Data.Array as Array
 import Data.Maybe (Maybe(..))
 import Data.String as String
-import Steams.Constants as Constants
-import Steams.Pure.Model (UTuple(..), Message(..), OpId(..), Reply(..))
-import Steams.Pure.Model as Model
+import Steams.Config.Config as Config
+import Steams.MVVM.Model.PureModel (UTuple(..), Message(..), OpId(..), Reply(..))
+import Steams.MVVM.Model.PureModel as PureModel
 
 data Sync = Settled | Updating
 
@@ -36,16 +36,16 @@ data State = State (Array Pending) Int String String
 data Input = FromView Intent | FromModel Reply
 
 initial :: State
-initial = State [] 0 Constants.startChat Constants.emptyText
+initial = State [] 0 Config.startChat Config.emptyText
 
-decide :: Input -> State -> UTuple (Array Model.Request) State
+decide :: Input -> State -> UTuple (Array PureModel.Request) State
 decide input state@(State pending nextOp chat draft) = case input of
   FromView (Type text) -> UTuple [] (State pending nextOp chat text)
   FromView Send
     | blank draft -> UTuple [] state
     | otherwise ->
-        UTuple [ Model.Send (OpId nextOp) chat draft ]
-          (State (Array.snoc pending (Pending nextOp chat draft)) (nextOp + 1) chat Constants.emptyText)
+        UTuple [ PureModel.Send (OpId nextOp) chat draft ]
+          (State (Array.snoc pending (Pending nextOp chat draft)) (nextOp + 1) chat Config.emptyText)
   FromModel (Accepted (OpId op) _) -> UTuple [] (State (forget op) nextOp chat draft)
   FromModel (Refused (OpId op) _) ->
     case Array.find (\(Pending pendingOp _ _) -> pendingOp == op) pending of
@@ -57,12 +57,12 @@ decide input state@(State pending nextOp chat draft) = case input of
 
   restore text
     | blank draft = text
-    | otherwise = text <> Constants.draftGap <> draft
+    | otherwise = text <> Config.draftGap <> draft
 
   blank text = String.null (String.trim text)
 
-encodeScreen :: Model.State -> State -> Screen
-encodeScreen (Model.State store) (State pending _ chat draft) =
+encodeScreen :: PureModel.State -> State -> Screen
+encodeScreen (PureModel.State store) (State pending _ chat draft) =
   Screen chat lines draft (not (String.null (String.trim draft)))
   where
   lines =
@@ -71,4 +71,4 @@ encodeScreen (Model.State store) (State pending _ chat draft) =
 
   settled (Message _ _ author text _) = Line author text Settled
 
-  proposed (Pending _ _ text) = Line Constants.selfAuthor text Updating
+  proposed (Pending _ _ text) = Line Config.selfAuthor text Updating

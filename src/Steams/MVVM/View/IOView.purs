@@ -1,11 +1,11 @@
-module Steams.IO.View (Node, commitContainer, commit) where
+module Steams.MVVM.View.IOView (Node, commitContainer, commit) where
 
 import Prelude (Unit, bind, discard, mempty, pure, unless, ($), (<<<), (>>=))
 
 import Data.Foldable (foldM, for_)
 import Effect (Effect)
-import Steams.Constants as Constants
-import Steams.Pure.View (Attribute(..), Change(..), Html(..), Patch(..), Tag(..))
+import Steams.Config.Config as Config
+import Steams.MVVM.View.PureView (Attribute(..), Change(..), Html(..), Patch(..), Tag(..))
 
 foreign import data Node :: Type
 
@@ -39,14 +39,14 @@ foreign import isFocused :: Node -> Effect Boolean
 
 read :: forall message. (message -> Effect Unit) -> Node -> Attribute message -> Effect Unit
 read dispatch node (OnClick message) =
-  setHandler Constants.clickProperty (\_ -> dispatch message) node
+  setHandler Config.clickProperty (\_ -> dispatch message) node
 read dispatch node (OnInput toMessage) =
-  setHandler Constants.inputProperty (\event -> eventValue event >>= (dispatch <<< toMessage)) node
+  setHandler Config.inputProperty (\event -> eventValue event >>= (dispatch <<< toMessage)) node
 read _ _ _ = pure mempty
 
 commitContainer :: Effect Node
 commitContainer = do
-  container <- createElement Constants.boxTag
+  container <- createElement Config.boxTag
   page <- body
   appendChild container page
   pure container
@@ -79,29 +79,29 @@ commit dispatch container (Patch path patchChange) = do
     pure node
 
   set :: Node -> Attribute message -> Effect Unit
-  set node (ClassName name) = setProperty Constants.classNameProperty name node
+  set node (ClassName name) = setProperty Config.classNameProperty name node
   set node (Value text) = do
     focused <- isFocused node
-    unless focused (setProperty Constants.valueProperty text node)
-  set node (Placeholder text) = setProperty Constants.placeholderProperty text node
-  set node (Disabled flag) = setProperty Constants.disabledProperty flag node
+    unless focused (setProperty Config.valueProperty text node)
+  set node (Placeholder text) = setProperty Config.placeholderProperty text node
+  set node (Disabled flag) = setProperty Config.disabledProperty flag node
   set node handler = read dispatch node handler
 
   clear :: Node -> Attribute message -> Effect Unit
-  clear node (ClassName _) = setProperty Constants.classNameProperty Constants.emptyText node
-  clear node (Value _) = setProperty Constants.valueProperty Constants.emptyText node
-  clear node (Placeholder _) = setProperty Constants.placeholderProperty Constants.emptyText node
-  clear node (Disabled _) = setProperty Constants.disabledProperty false node
-  clear node (OnClick _) = clearProperty Constants.clickProperty node
-  clear node (OnInput _) = clearProperty Constants.inputProperty node
+  clear node (ClassName _) = setProperty Config.classNameProperty Config.emptyText node
+  clear node (Value _) = setProperty Config.valueProperty Config.emptyText node
+  clear node (Placeholder _) = setProperty Config.placeholderProperty Config.emptyText node
+  clear node (Disabled _) = setProperty Config.disabledProperty false node
+  clear node (OnClick _) = clearProperty Config.clickProperty node
+  clear node (OnInput _) = clearProperty Config.inputProperty node
 
   tagName :: Tag -> String
-  tagName Main = Constants.mainTag
-  tagName Heading = Constants.headingTag
-  tagName OrderedList = Constants.orderedListTag
-  tagName ListItem = Constants.listItemTag
-  tagName Bold = Constants.boldTag
-  tagName Small = Constants.smallTag
-  tagName Box = Constants.boxTag
-  tagName TextInput = Constants.textInputTag
-  tagName Button = Constants.buttonTag
+  tagName Main = Config.mainTag
+  tagName Heading = Config.headingTag
+  tagName OrderedList = Config.orderedListTag
+  tagName ListItem = Config.listItemTag
+  tagName Bold = Config.boldTag
+  tagName Small = Config.smallTag
+  tagName Box = Config.boxTag
+  tagName TextInput = Config.textInputTag
+  tagName Button = Config.buttonTag

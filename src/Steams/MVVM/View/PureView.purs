@@ -1,4 +1,4 @@
-module Steams.Pure.View
+module Steams.MVVM.View.PureView
   ( Html(..)
   , Tag(..)
   , Attribute(..)
@@ -13,8 +13,8 @@ import Prelude (map, not, otherwise, (<>), (==))
 import Data.Array as Array
 import Data.Foldable (any)
 import Data.Maybe (Maybe(..))
-import Steams.Constants as Constants
-import Steams.Pure.ViewModel (Intent(..), Line(..), Screen(..), Sync(..))
+import Steams.Config.Config as Config
+import Steams.MVVM.ViewModel.PureViewModel (Intent(..), Line(..), Screen(..), Sync(..))
 
 data Tag
   = Main
@@ -52,16 +52,16 @@ data Patch message = Patch (Array Int) (Change message)
 decide :: Screen -> Html Intent
 decide (Screen chat lines draft canSend) =
   Element Main []
-    [ Element Heading [] [ Text (Constants.chatTitlePrefix <> chat) ]
+    [ Element Heading [] [ Text (Config.chatTitlePrefix <> chat) ]
     , Element OrderedList [] (map line lines)
     , Element Box []
         [ Element TextInput
             [ Value draft
-            , Placeholder (Constants.placeholderPrefix <> chat)
+            , Placeholder (Config.placeholderPrefix <> chat)
             , OnInput Type
             ]
             []
-        , Element Button [ Disabled (not canSend), OnClick Send ] [ Text Constants.sendLabel ]
+        , Element Button [ Disabled (not canSend), OnClick Send ] [ Text Config.sendLabel ]
         ]
     ]
   where
@@ -69,15 +69,15 @@ decide (Screen chat lines draft canSend) =
   line (Line author text sync) =
     Element ListItem [ ClassName (className sync) ]
       ( [ Element Bold [] [ Text author ]
-        , Text (Constants.authorTextGap <> text)
+        , Text (Config.authorTextGap <> text)
         ]
           <> status sync
       )
 
-  className Settled = Constants.settledClass
-  className Updating = Constants.updatingClass
+  className Settled = Config.settledClass
+  className Updating = Config.updatingClass
 
-  status Updating = [ Element Small [] [ Text Constants.updatingNote ] ]
+  status Updating = [ Element Small [] [ Text Config.updatingNote ] ]
   status Settled = []
 
 encodePatches :: forall message. Maybe (Html message) -> Html message -> Array (Patch message)

@@ -1,4 +1,4 @@
-module Steams.Constants where
+module Steams.Config.Config where
 
 emptyText :: String
 emptyText = ""
@@ -44,7 +44,6 @@ placeholderPrefix = "Message #"
 
 sendLabel :: String
 sendLabel = "Send"
-
 
 updatingNote :: String
 updatingNote = " updating"
