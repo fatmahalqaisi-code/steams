@@ -2,7 +2,7 @@ title: lean4 specification format
 prompt: |-
   * write a minimal human readable lean4 specification that a coding agent can use to implement the requested features
   * keep it simple
-  * follow these 13 rules
+  * follow these 14 rules
 rules:
   - number: 1
     title: importable module
@@ -100,3 +100,14 @@ rules:
       * use `abbrev Length := Nat` for item and collection counts
       * use `abbrev Percent := Nat` for percentages
       ! no bare generic types where a specific domain meaning should be named
+  - number: 14
+    title: token limit and subdomain boundaries
+    instruction: |-
+      * keep each `*spec.lean` draft below 2500 tokens measured with `o200k_base`
+      * reserve 500 tokens for corrections during human review with a hard ceiling of 3000 tokens per file
+      ! no use of the review buffer for initial drafting
+      * count the complete file including imports comments and whitespace
+      * if the spec cannot fit without losing requirements or readability split it into separate importable files by subdomain
+      * keep every resulting file within the same token limit and preserve dependencies through imports
+      * advise the human operator when a split is needed and explain the subdomain boundaries and resulting files
+      ! no omitted requirements or cryptic names just to meet the token limit

@@ -156,6 +156,13 @@ def ResetReady (config : CacheConfig) (nowMs : Timestamp)
     readiness.pendingWorkRecoverable = true
   idleLongEnough ∧ resetUnused ∧ safeToReset
 
+/-<proposition>reset must be performed when all readiness conditions hold-/
+def ResetRequired (config : CacheConfig) (nowMs : Timestamp)
+    (timing : ResetTiming) (readiness : ResetReadiness) (resetPerformed : Bool) : Prop :=
+  let readyToReset : Prop := ResetReady config nowMs timing readiness
+  let resetCompleted : Prop := resetPerformed = true
+  readyToReset → resetCompleted
+
 /-<proposition>restore the saved reset timing with the reset recorded and the running state-/
 def ResetPersistedAcrossReload (persistedTiming restoredTiming : ResetTiming) : Prop :=
   let resetRecorded : Prop := persistedTiming.resetUsedForIdlePeriod = true
